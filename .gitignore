@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+结果/
+*.xlsx
+*.xls
+*.tmp
+*.log
