@@ -1,4 +1,4 @@
-﻿interface:
+interface:
   display_name: "Picarro 水同位素处理"
   short_description: "处理 Picarro 水同位素 CSV：清洗、标样校准、换针标黄、置信度评分并输出 Excel"
-  default_prompt: "使用 picarro-water-isotope 处理 Picarro 水同位素原始数据并生成结果"
+  default_prompt: "使用 $picarro-water-isotope 处理 Picarro 水同位素原始数据并生成结果"

@@ -23,6 +23,24 @@ Automated processing of Picarro CRDS water isotope (δ18O / δD) raw CSV exports
 
 Results are saved as `源文件日期+结果.xlsx`. The default output directory is `结果` next to the program (configurable and persisted).
 
+## Agent Skill
+
+The repository includes an installable agent skill at `skill/picarro-water-isotope/`. It encodes the full processing logic (data cleaning, standard recognition and calibration, needle-swap QC, yellow-flagging, confidence scoring, audit scripts) plus a generic instrument-data-processing design-patterns reference for building similar lab pipelines.
+
+Install into Codex (Windows):
+
+```powershell
+Copy-Item -Recurse skill\picarro-water-isotope "$env:USERPROFILE\.codex\skills\"
+```
+
+Install into Claude Code (macOS / Linux):
+
+```bash
+mkdir -p ~/.claude/skills && cp -r skill/picarro-water-isotope ~/.claude/skills/
+```
+
+After installation, the skill triggers automatically on Picarro / water-isotope data-processing, auditing, and confidence-scoring tasks.
+
 ## Confidence Score
 
 Score = 100 × calibration gate × √coverage × precision × interruption-proximity × plausibility × integrity.

@@ -1,13 +1,18 @@
 ---
 name: picarro-water-isotope
-description: 处理 Picarro CRDS 水同位素（δ18O / δD）原始 CSV 的完整工作流：数据清洗、标样识别与校准、换针与标黄质控、可用度评分、生成“日期+结果.xlsx”与问题报告。当用户要求处理 Picarro/L2140/水同位素原始数据、生成或检查同位素结果表、排查标样/换针/标黄逻辑、审计输出与参考文件的差异、或讨论本项目的置信度评分时使用。
+description: 处理 Picarro CRDS 水同位素（δ18O / δD）原始 CSV 的完整工作流：数据清洗、标样识别与校准、换针与标黄质控、可用度评分、生成“日期+结果.xlsx”与问题报告；同时沉淀跨仪器的“仪器数据处理程序”通用设计模式（解析、清洗、分组、质控规则引擎、校准、审计、评分）。当用户要求处理 Picarro/L2140/水同位素原始数据、生成或检查同位素结果表、排查标样/换针/标黄逻辑、审计输出与参考文件的差异、讨论置信度评分、或设计/改造同类实验室数据自动化程序时使用。
 ---
 
-# Picarro 水同位素处理
+# Picarro 水同位素处理（仪器数据处理整合技能）
 
 ## 概述
 
-把 Picarro Coordinator 导出的原始 CSV 自动处理成与人工 Excel 流程一致的“结果.xlsx”（Sheet1 明细 + Sheet2 汇总 + 校准图），并输出可用度评分与问题报告。程序为 Python（tkinter GUI + openpyxl），可打包为单文件 exe。
+两层结构：
+
+- 通用管道层（仪器无关）：解析 → 清洗 → 分组 → 质控规则引擎 → 校准/派生 → 审计 → 评分，见 `references/design-patterns.md`；
+- Picarro 领域规则层（本技能实例）：7 针标样、后 4 针选 3、换针标黄、R²≥0.9999、分块校准、Sheet1/Sheet2 输出，见 `references/rules.md`。
+
+程序为 Python（tkinter GUI + openpyxl），可打包为单文件 exe；离线运行，不联网上传数据。
 
 ## 运行方式
 
@@ -16,7 +21,7 @@ description: 处理 Picarro CRDS 水同位素（δ18O / δD）原始 CSV 的完�
 - 后台 JSON 报告模式：`python picarro_process.py --report-json --config-file <cfg> <CSV...>`
 - exe：若本机存在，位于 `桌面\软件\Picarro水同位素处理.exe`（`--worker` 为 exe 内置后台模式）
 
-## 核心流程
+## 核心流程（Picarro 领域层）
 
 1. 读取 F(δ18O)、G(δD)、K(样品名) 三列；样品名去空格；编码 UTF-8→GB18030→容错。
 2. 删除开头无名称水行（默认 10 针）；删除中部无名称异常行并提示。
@@ -28,13 +33,19 @@ description: 处理 Picarro CRDS 水同位素（δ18O / δD）原始 CSV 的完�
 
 ## 处理规则（必须逐条一致）
 
-读取 `references/rules.md`：包含步骤 1~13 的完整规则、换针/标黄/校准/Sheet2 细节与边界情况。
+读取 `references/rules.md`：完整规则、换针/标黄/校准/Sheet2 细节与边界情况。
+
+## 通用设计模式（抽象层）
+
+设计或改造同类仪器数据处理程序时，读取 `references/design-patterns.md`：八层管道、双模式执行、分层解析回退、校验先行、原始/派生分离、标记不删除、不确定就问、配置驱动换仪器、数据安全红线。
 
 ## 可用度评分
 
 读取 `references/confidence.md`：分维度、分块、非线性评分；常规流程偏离（块数、针数不同）只提示不扣分。
 
-## 审计与验证
+## 证据与审计
+
+读取 `references/evidence.md`：设计依据、审计统计、与人工参考比对结论、已修复问题类别（不含真实数据）。
 
 用 `scripts/audit_outputs.py` 检查一批结果文件的内部一致性（均值/SD、校准、标黄规则执行）：
 
