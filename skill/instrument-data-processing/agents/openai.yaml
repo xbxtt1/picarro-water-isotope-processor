@@ -1,0 +1,4 @@
+interface:
+  display_name: "仪器数据处理程序设计"
+  short_description: "设计仪器数据流水线的通用方法论：八层管道、质控引擎、校准、审计与置信度评分"
+  default_prompt: "使用 $instrument-data-processing 设计一套仪器数据处理流水线"

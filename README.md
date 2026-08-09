@@ -23,23 +23,26 @@ Automated processing of Picarro CRDS water isotope (δ18O / δD) raw CSV exports
 
 Results are saved as `源文件日期+结果.xlsx`. The default output directory is `结果` next to the program (configurable and persisted).
 
-## Agent Skill
+## Agent Skills
 
-The repository includes an installable agent skill at `skill/picarro-water-isotope/`. It encodes the full processing logic (data cleaning, standard recognition and calibration, needle-swap QC, yellow-flagging, confidence scoring, audit scripts) plus a generic instrument-data-processing design-patterns reference for building similar lab pipelines.
+The repository includes two installable agent skills under `skill/`:
+
+- `skill/picarro-water-isotope/` — domain skill for this project: data cleaning, standard recognition and calibration, needle-swap QC, yellow-flagging, confidence scoring, and audit scripts.
+- `skill/instrument-data-processing/` — instrument-agnostic design methodology for building similar lab data pipelines (eight-layer pipeline: parsing, cleaning, grouping, QC rule engine, calibration, auditing, confidence scoring; plus QC/validation methodology references). Use this one when designing a new instrument data-processing program.
 
 Install into Codex (Windows):
 
 ```powershell
-Copy-Item -Recurse skill\picarro-water-isotope "$env:USERPROFILE\.codex\skills\"
+Copy-Item -Recurse skill\picarro-water-isotope, skill\instrument-data-processing "$env:USERPROFILE\.codex\skills\"
 ```
 
 Install into Claude Code (macOS / Linux):
 
 ```bash
-mkdir -p ~/.claude/skills && cp -r skill/picarro-water-isotope ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r skill/picarro-water-isotope skill/instrument-data-processing ~/.claude/skills/
 ```
 
-After installation, the skill triggers automatically on Picarro / water-isotope data-processing, auditing, and confidence-scoring tasks.
+After installation, the domain skill triggers automatically on Picarro / water-isotope data-processing, auditing, and confidence-scoring tasks; the generic skill triggers when designing or reviewing any instrument data-processing pipeline.
 
 ## Confidence Score
 
